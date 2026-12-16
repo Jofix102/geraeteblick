@@ -62,6 +62,7 @@ main{max-width:720px;margin:0 auto;padding:0 var(--sp4) var(--sp4);outline:none}
 .empty{padding:var(--sp4);border:1px dashed var(--line2);border-radius:var(--r2);color:var(--tx2);font-size:15px}
 .empty a{color:var(--acc);font-weight:600}
 a:focus-visible,button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:var(--r1)}
+#view:focus,#view:focus-visible{outline:none}
 .skip{position:absolute;left:12px;top:-60px;z-index:50;background:var(--acc);color:var(--acc-ink);padding:10px 14px;border-radius:var(--r2);font-weight:600}
 .skip:focus{top:12px}
 
@@ -348,7 +349,8 @@ main .error-box{margin:var(--sp4) 0}
   .split .plan-choice{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
   .devlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:0 var(--sp4);align-items:start}
   .chips{margin:0;padding-left:0;padding-right:0;flex-wrap:wrap}
-  .mapwide{max-width:860px}
+  .mapwide{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:0 var(--sp5);align-items:start}
+  .mw-map{position:sticky;top:var(--sp4)}
   .tabbar{top:0;right:auto;width:232px;height:auto;display:flex;flex-direction:column;gap:2px;padding:var(--sp5) var(--sp3);border-top:0;border-right:1px solid var(--line);background:var(--s1)}
   .tabbar a{flex-direction:row;justify-content:flex-start;gap:12px;font-size:15px;color:var(--tx2);padding:10px 12px;border-radius:var(--r2);min-height:44px}
 
@@ -358,9 +360,16 @@ main .error-box{margin:var(--sp4) 0}
   .tabbar .side-brand{display:flex;margin-bottom:var(--sp4);padding:6px 12px;color:var(--tx)}
   .side-brand b{display:block;font-family:var(--f-head);font-size:17px;font-weight:600}.side-brand small{display:block;font-size:12px;color:var(--tx3)}
   .side-mark{width:30px;height:30px;background:url("favicon.svg") center/100% no-repeat;flex:none}
-  .dock{left:auto;right:var(--sp5);bottom:var(--sp5);width:420px;padding:0}
+  .dock{left:0;right:auto;bottom:0;width:232px;z-index:35;padding:0 var(--sp3) var(--sp4)}
+  .mybar{box-shadow:none;font-size:13px;padding:var(--sp2) var(--sp3)}
+  .mybar .bar-line .button{display:flex;margin:6px 0 0;width:100%}
   body.live{padding-left:0}
-  body.live main{max-width:560px}
+  body.live main{max-width:1160px;margin:0 auto}
+  .live-grid{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:0 var(--sp6);align-items:start}
+  .live-side{position:sticky;top:var(--sp4);padding-top:var(--sp4)}
+  .desk-inline{display:inline}
+  .mob-only{display:none}
+  .desk-table{display:block}
 }
 
 @media(hover:hover) and (pointer:fine){.button:hover{background:var(--s3)}}
@@ -372,3 +381,20 @@ main .error-box{margin:var(--sp4) 0}
 @media(hover:hover) and (pointer:fine){.mdev:hover{border-color:var(--line2)}}
 @media(hover:hover) and (pointer:fine){.setbtn:hover{background:var(--s3)}}
 @media(hover:hover) and (pointer:fine){.tabbar a:hover{background:var(--s2);color:var(--tx)}}
+/* ---------- 16 Gerätetabelle (nur Rechner, v2.1) ----------
+   Am Rechner wird geplant und verglichen: alle Spalten auf einen Blick, Knopf direkt in der Zeile.
+   Am Handy bleibt die Liste (große Zeilen zum Antippen). */
+.desk-inline{display:none}
+.desk-table{display:none}
+.devtable{width:100%;border-collapse:collapse;margin-top:var(--sp4);font-size:14px}
+.devtable thead th{position:sticky;top:0;z-index:1;background:var(--bg);text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tx3);padding:var(--sp2) var(--sp3);border-bottom:1px solid var(--line2)}
+.devtable td,.devtable tbody th{padding:var(--sp2) var(--sp3);border-bottom:1px solid var(--line);vertical-align:middle;text-align:left;font-weight:400}
+.devtable td.num{font-family:var(--f-num);color:var(--tx2)}
+.devtable .tgroup th{padding-top:var(--sp5);font-size:13px;font-weight:600;color:var(--tx2);border-bottom:1px solid var(--line2)}
+.devtable .tname{display:flex;align-items:center;gap:var(--sp3);color:var(--tx);min-height:44px}
+.devtable .tname b{font-weight:600}
+.devtable .tact{text-align:right;white-space:nowrap}
+.devtable .tnote{color:var(--acc);font-weight:600;font-size:13px}
+.devtable tbody tr:not(.tgroup):hover{background:var(--s1)}
+.devtable .tname:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(min-width:1000px){.desk-table{display:block}.mob-only{display:none}.desk-inline{display:inline}}
