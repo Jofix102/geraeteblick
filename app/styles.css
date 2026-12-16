@@ -49,6 +49,9 @@ a{color:inherit;text-decoration:none}
 h1,h2,h3,p,ol,ul,dl,dd{margin:0}
 ul,ol{padding:0;list-style:none}
 button{font:inherit;color:inherit}
+a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+h1,h2{text-wrap:balance}
+.row-tx b,.row-tx span{min-width:0}
 .num{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
 .ico{width:1.15em;height:1.15em;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.2em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -273,7 +276,7 @@ body.has-bar{padding-bottom:calc(var(--tab-h) + 130px + env(safe-area-inset-bott
 .foot .linklike{color:var(--tx2);font-weight:500;font-size:12px;text-decoration:underline;text-underline-offset:2px}
 
 /* ---------- 13 Fenster ---------- */
-.sheet{border:1px solid var(--line2);border-radius:var(--r3);padding:var(--sp5) var(--sp4) var(--sp4);max-width:520px;width:calc(100% - 24px);max-height:calc(100vh - 32px);overflow:auto;background:var(--s1);color:var(--tx);box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.sheet{overscroll-behavior:contain;border:1px solid var(--line2);border-radius:var(--r3);padding:var(--sp5) var(--sp4) var(--sp4);max-width:520px;width:calc(100% - 24px);max-height:calc(100vh - 32px);overflow:auto;background:var(--s1);color:var(--tx);box-shadow:0 24px 80px rgba(0,0,0,.6)}
 .sheet::backdrop{background:rgba(3,5,8,.72);backdrop-filter:blur(2px)}
 .sheet h2{font-family:var(--f-head);font-size:24px;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:6px 0 var(--sp2)}
 .sheet p{font-size:15px}
