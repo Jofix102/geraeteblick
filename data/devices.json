@@ -1,6 +1,6 @@
 {
   "meta": {
-    "version": "0.12.0",
+    "version": "2.0.0",
     "studioName": "Beispielstudio",
     "areaName": "Trainingsfläche",
     "publicBaseUrl": "https://jofix102.github.io/geraeteblick/app/",
@@ -470,7 +470,7 @@
     "note": "Fiktiver Grundriss, Maße ohne Einheit",
     "zones": [
       {
-        "label": "Beine",
+        "label": "Beinpresse",
         "x": 2,
         "y": 2,
         "w": 14,
@@ -484,14 +484,14 @@
         "h": 14
       },
       {
-        "label": "Beine",
+        "label": "Beinstrecker",
         "x": 74,
         "y": 2,
         "w": 24,
         "h": 16
       },
       {
-        "label": "Rücken (Fenster)",
+        "label": "Rücken",
         "x": 2,
         "y": 22,
         "w": 30,
@@ -512,7 +512,7 @@
         "h": 28
       },
       {
-        "label": "Brust",
+        "label": "Brustpresse",
         "x": 34,
         "y": 50,
         "w": 26,
