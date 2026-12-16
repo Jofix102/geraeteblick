@@ -105,8 +105,7 @@ function renderTurn(st, w) {
   const n = s.reservedFor.sets;
   const arrive = w.training ? `${an(w.training) === "am" ? "Am" : "An der"} ${esc(label(devById(w.training)))} beenden, ich bin da` : "Ich bin da, Training starten";
   dlg.innerHTML = `
-    <p class="eyebrow">${direct ? "Für dich reserviert" : "Du bist dran"}</p>
-    <h2>${direct ? `Geh ${zum(d.name)} ` : ""}${esc(label(d))}</h2>
+    <h2>${direct ? `Geh ${zum(d.name)} ` : "Du bist dran: "}${esc(label(d))}</h2>
     <p class="countdown"><span class="num big">${clock("res", d.id)}</span><span>zum Bestätigen · ${n} ${n === 1 ? "Satz" : "Sätze"}</span></p>
     <div class="mapbox">${mapSvg({ data, state: st, highlightId: d.id })}</div>
     <p class="where">${icon("pin")} <span>${esc(d.location)}</span></p>
@@ -241,7 +240,7 @@ function askSets(b) {
   const nums = Array.from({ length: r.maxSets }, (_, i) => i + 1).map((n) =>
     `<button type="button" class="setbtn${n === sets() ? " suggested" : ""}" data-action="${b.dataset.action}" data-ref="${esc(ref)}" data-sets="${n}"${b.dataset.go ? ` data-go="${esc(b.dataset.go)}"` : ""}>
       <span class="num">${n}</span><span>${n === 1 ? "Satz" : "Sätze"}</span></button>`).join("");
-  dlg.innerHTML = `<p class="eyebrow">${verb}</p><h2>Wie viele Sätze ${anType(type)} ${esc(typeName(type))}?</h2>
+  dlg.innerHTML = `<h2>Wie viele Sätze ${anType(type)} ${esc(typeName(type))}?</h2>
     <p class="meta">Die Zahl bestimmt die geschätzte Wartezeit für die anderen. Ein Tipp genügt.</p>
     <div class="setgrid">${nums}</div>
     <button type="button" class="button ghost wide" data-closesets>Abbrechen</button>`;
@@ -315,7 +314,7 @@ function deviceActionsHtml(st, w, d) {
     return `<p class="lede">Das Gerät ist frei. Nimm es, dann ist es ${data.rules.directReservationMinutes} Min. für dich reserviert.</p>${btn("reserve", d.id, "Dieses Gerät nehmen", true)}`;
   }
   const action = typeAction(st, w, d.type);
-  if (w.queued?.type === d.type) return `<div class="waitline"><span class="eyebrow">Du stehst an · Nr. ${w.queued.position}</span><span><span class="num big">${clock("etanum", d.type, ` data-pos="${w.queued.position}"`)}</span> <span class="unit">Min.</span></span></div>
+  if (w.queued?.type === d.type) return `<p class="bigline"><span class="num big">${clock("etanum", d.type, ` data-pos="${w.queued.position}"`)}</span><span class="unit">Min. bis du dran bist · Platz ${w.queued.position}</span></p>
     <p class="meta">Du wirst gerufen, sobald ${devicesOf(d.type).length > 1 ? "eines der Geräte" : "das Gerät"} für dich frei ist.</p>
     <button type="button" class="button" data-action="leave" data-ref="${esc(d.type)}">Warteschlange verlassen</button>`;
   if (action.startsWith("<b>")) return `<p>${action}</p>`;
@@ -324,7 +323,7 @@ function deviceActionsHtml(st, w, d) {
     : "";
   const many = devicesOf(d.type).length > 1, sib = freeDeviceOfType(st, d.type);
   if (sib && sib !== d.id && !w.queued) return `<p class="lede">Dieses Gerät ist belegt, aber ${link(sib)} ist frei.</p>${toPrimary(btn("reserve", sib, `${esc(label(devById(sib)))} nehmen`))}`;
-  return `<div class="waitline"><span class="eyebrow">Wartezeit</span><span><span class="num big">~${clock("joinnum", d.type)}</span> <span class="unit">Min.</span></span></div>
+  return `<p class="bigline wait"><span class="num big">~${clock("joinnum", d.type)}</span><span class="unit">Min. Wartezeit, wenn du dich jetzt anstellst</span></p>
     ${many ? `<p class="meta">Du bekommst das erste freie Gerät vom Typ ${esc(typeName(d.type))}.</p>` : ""}
     ${toPrimary(action)}`;
 }
@@ -342,7 +341,7 @@ const typesOfGroup = (g) => types().filter((t) => devicesOf(t)[0].muscleGroup ==
 // Piktogramme als Inline-SVG (Farben aus dem Stylesheet); Datei aus devices.json nur als Rückfall.
 const media = (type, cls = "") => hasPikto(type) ? `<span class="media pikto ${cls}">${pikto(type)}</span>`
   : `<img class="media pikto ${cls}" src="${esc(typeIcon(type))}" alt="" loading="lazy">`;
-const titleBar = (title, sub = "") => `<header class="pagehead"><div class="ph-top"><span class="studio">${esc(data.meta.studioName)}</span><button type="button" class="simchip" data-intro aria-haspopup="dialog">${icon("info")}Simulation</button></div><h1>${title}</h1>${sub ? `<p class="lead">${sub}</p>` : ""}</header>`;
+const titleBar = (title, sub = "") => `<header class="pagehead"><div class="ph-row"><h1>${title}</h1><button type="button" class="simchip" data-intro aria-haspopup="dialog">${icon("info")}Simulation</button></div>${sub ? `<p class="lead">${sub}</p>` : ""}</header>`;
 const section = (title, body, right = "") => `<section class="grp"><div class="grp-head"><h2>${title}</h2>${right}</div>${body}</section>`;
 
 function typeStatus(st, type) {
@@ -359,40 +358,38 @@ const freeCount = (st, type) => { const devs = devicesOf(type), n = devs.filter(
 const typeTarget = (st, type) => (devicesOf(type).find((d) => st.devices[d.id].status === "free") || devicesOf(type)[0]).id;
 
 // --- Jetzt: oben immer der eigene Stand, darunter was frei ist, dann der Plan ---
-function panel(eyebrow, title, big, meta, extra, actions, cls = "") {
-  return `<section class="panel ${cls}" aria-label="${esc(eyebrow)}"><p class="eyebrow">${eyebrow}</p><h2>${title}</h2>
+function panel(context, title, big, meta, extra, actions, cls = "") {
+  return `<section class="panel ${cls}" aria-label="${esc(context)}"><h2>${title}</h2>
     ${big ? `<p class="bigline">${big}</p>` : ""}${meta ? `<p class="meta">${meta}</p>` : ""}${extra || ""}
     ${actions ? `<div class="panel-act">${actions}</div>` : ""}</section>`;
 }
 function nowPanel(st, w) {
   if (w.training) {
     const d = devById(w.training), s = st.devices[d.id];
-    return panel("Du trainierst", esc(label(d)), `<span class="num big">${s.completedSets}/${s.plannedSets}</span><span class="unit">Sätze</span>`,
+    return panel("Dein Training", `Du trainierst ${an(d.id)} ${esc(label(d))}`, `<span class="num big">${s.completedSets}/${s.plannedSets}</span><span class="unit">Sätze</span>`,
       `seit dem ${s.completedSets ? "letzten Satz" : "Start"} <span class="num">${clock("since", d.id)}</span>`, setSegments(s.completedSets, s.plannedSets),
       `<a class="button primary" data-nav href="?ansicht=training">Training öffnen</a>`, "active");
   }
   if (w.reserved) {
     const d = devById(w.reserved);
-    return panel("Für dich reserviert", `Geh ${zum(d.name)} ${esc(label(d))}`, `<span class="num big">${clock("res", d.id)}</span><span class="unit">zum Bestätigen</span>`,
+    return panel("Deine Reservierung", `Geh ${zum(d.name)} ${esc(label(d))}`, `<span class="num big">${clock("res", d.id)}</span><span class="unit">zum Bestätigen</span>`,
       esc(d.location), "", `${btn("start", d.id, "Ich bin da", true, "?ansicht=training", false)}<button type="button" class="button" data-showturn>${icon("route")}Weg zeigen</button>`, "active");
   }
   if (w.queued) {
     const t = w.queued.type, n = queueCount(st, t);
-    return panel(`Du wartest auf`, esc(typeName(t)), `<span class="num big">${clock("etanum", t, ` data-pos="${w.queued.position}"`)}</span><span class="unit">Min. bis du dran bist</span>`,
+    return panel("Deine Warteschlange", `Du wartest ${anType(t)} ${esc(typeName(t))}`, `<span class="num big">${clock("etanum", t, ` data-pos="${w.queued.position}"`)}</span><span class="unit">Min. bis du dran bist</span>`,
       `Platz ${w.queued.position} von ${n} · ${devicesOf(t).length > 1 ? `${devicesOf(t).length} Geräte, gemeinsame Schlange` : "1 Gerät"}`, "",
       `<a class="button primary" data-nav href="?geraet=${encodeURIComponent(typeTarget(st, t))}">${icon("route")}Wo steht es?</a><button type="button" class="button" data-action="leave" data-ref="${esc(t)}">Verlassen</button>`, "active");
   }
   const items = plan(), next = items.find((p) => !p.done);
   if (next) {
     const free = !!freeDeviceOfType(st, next.type), idx = items.indexOf(next) + 1;
-    return panel(`Nächste Übung · ${idx} von ${items.length}`, esc(typeName(next.type)),
+    return panel("Nächste Übung", `Als Nächstes: ${esc(typeName(next.type))}`,
       free ? `<span class="big word free">frei</span>` : `<span class="num big">${clock("joinnum", next.type)}</span><span class="unit">Min. Wartezeit</span>`,
-      `${next.sets} Sätze · ${esc(planName())}`, "", planAction(st, w, next));
+      `${next.sets} Sätze · Übung ${idx} von ${items.length} im ${esc(planName())}`, "", planAction(st, w, next));
   }
   if (items.length) return panel(esc(planName()), "Plan geschafft", "", "Alle Übungen sind erledigt.", "", `<button type="button" class="button" data-plan="redo">Nochmal von vorn</button>`);
-  const free = data.devices.filter((d) => st.devices[d.id].status === "free").length, all = data.devices.length;
-  return panel("Im Studio gerade", "Was trainierst du heute?", `<span class="num big">${free}</span><span class="unit">von ${all} Geräten frei</span>`, "",
-    `<span class="meter" aria-hidden="true"><i style="width:${(free / all) * 100}%"></i></span>`, `<a class="button primary" data-nav href="?ansicht=geraete">Gerät finden</a>`);
+  return "";
 }
 
 function freeNowHtml(st, w) {
@@ -435,7 +432,8 @@ function planRows(st, w) {
 function renderNow() {
   const st = store.getState(), w = whereIs(st, me.id);
   const mine = w.reserved || w.training || null;
-  let main = titleBar("Jetzt") + flashHtml() + nowPanel(st, w) + freeNowHtml(st, w);
+  const free = data.devices.filter((d) => st.devices[d.id].status === "free").length;
+  let main = titleBar("Jetzt", `<span class="num">${free}</span> von ${data.devices.length} Geräten sind gerade frei.`) + flashHtml() + nowPanel(st, w) + freeNowHtml(st, w);
   if (plan().length) main += section(esc(planName() || "Dein Plan"), planRows(st, w), `<button type="button" class="textbtn" data-plan="open">Plan wechseln</button>`);
   else main += section("Plan wählen", `<div class="plan-choice">${planCards()}</div>`);
   const side = mapCard(st, mine);
@@ -449,7 +447,7 @@ function planCards() {
     <span class="plan-pics">${p.items.map((i) => media(i.type, "mini-pic")).join("")}</span></button>`).join("");
 }
 function renderPlanEditor() {
-  $("#plan").innerHTML = `<p class="eyebrow">Trainingsplan</p><h2>Plan wählen</h2>
+  $("#plan").innerHTML = `<h2>Plan wählen</h2>
     <p class="meta">Der Fortschritt des aktuellen Plans wird zurückgesetzt.</p>
     <div class="plan-choice">${planCards()}</div>
     <div class="actions"><button type="button" class="button ghost" data-plan="clear">Ohne Plan trainieren</button><button type="button" class="button ghost" data-plan="close">Abbrechen</button></div>`;
@@ -504,7 +502,7 @@ function renderDevice(id) {
   const others = devicesOf(d.type).filter((x) => x.id !== d.id);
   $("#view").innerHTML = `
     <nav class="crumb"><a data-nav href="?gruppe=${encodeURIComponent(d.muscleGroup)}">${icon("back")}${esc(d.muscleGroup)}</a></nav>
-    <header class="devhead"><div class="dh-tx"><p class="eyebrow">${esc(d.exercise)}</p><h1>${esc(label(d))}</h1>
+    <header class="devhead"><div class="dh-tx"><h1>${esc(label(d))}</h1><p class="sub">${esc(d.exercise)} · ${esc(d.muscleGroup)}</p>
       <p class="statusline">${badge(s.status)}${q ? `<span class="meta">${q} ${q === 1 ? "wartet" : "warten"}</span>` : ""}</p>${progressHtml(d, s)}</div>${media(d.type, "devpic")}</header>
     ${flashHtml()}
     <div class="device-grid"><div class="col-left">
@@ -533,7 +531,7 @@ function renderTraining() {
       ${blocked ? `<span class="nx-r num">${clock("join", next.type)}</span>` : `<span class="nx-r">${toSmall(planAction(st, w, next))}</span>`}</div>`;
   $("#view").innerHTML = `
     <div class="live-top"><a class="livex" data-nav href="?" aria-label="Zur Übersicht">${icon("back")}</a><span>${ctx}</span></div>
-    <p class="eyebrow live-eb">Du trainierst</p><h1 class="live-title">${esc(label(d))}</h1><p class="live-sub">${esc(d.location)}</p>
+    <h1 class="live-title">${esc(label(d))}</h1><p class="live-sub">${esc(d.location)}</p>
     ${flashHtml()}
     ${ask ? `<div class="askcard"><b>Bist du noch da?</b><span>Sonst wirst du in <span class="num">${clock("pres", d.id)}</span> abgemeldet.</span>${btn("here", d.id, "Ja, bin noch da", true)}</div>` : ""}
     <div class="livecount" role="img" aria-label="${s.completedSets} von ${s.plannedSets} Sätzen erledigt"><span class="num">${s.completedSets}<small>/${s.plannedSets}</small></span><span>Sätze erledigt</span></div>
@@ -632,7 +630,7 @@ setInterval(updateClocks, 1000);
 // ---------- Laden mit Lade- und Fehlerzustand ----------
 async function load() {
   $("#error").hidden = true;
-  $("#view").innerHTML = `<div class="loading" role="status"><span class="spinner" aria-hidden="true"></span>Gerätedaten werden geladen …</div>`;
+  $("#view").innerHTML = `<div class="loading" role="status"><span class="sr">Gerätedaten werden geladen …</span><i class="sk sk-h"></i><i class="sk sk-p"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>`;
   try {
     const r = await fetch(DATA_URL, { cache: "no-store" });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
