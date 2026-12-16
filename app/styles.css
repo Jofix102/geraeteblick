@@ -400,3 +400,4 @@ main .error-box{margin:var(--sp4) 0}
 @media(min-width:1000px){.desk-table{display:block}.mob-only{display:none}.desk-inline{display:inline}}
 .facts.wide{grid-template-columns:1fr;margin-top:var(--sp3)}.facts.wide div+div{border-left:0;border-top:1px solid var(--line)}.facts.wide dd{font-size:14px}.facts.wide a,.grp .meta a{color:var(--acc);font-weight:600}
 .row>.row-tx:first-child{padding:10px var(--sp4)}
+.rows.alt .row{gap:var(--sp3);padding:10px 0 10px var(--sp4);min-height:64px}.rows.alt .row-act{flex:none}
