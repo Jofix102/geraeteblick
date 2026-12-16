@@ -16,6 +16,7 @@ import { renderDevice } from "./views/geraet.js?v=2.1.0";
 import { renderTraining } from "./views/training.js?v=2.1.0";
 import { renderMap } from "./views/karte.js?v=2.1.0";
 import { renderQr } from "./views/qr.js?v=2.1.0";
+import { renderData } from "./views/daten.js?v=2.1.0";
 
 const params = new URLSearchParams(location.search);
 const DATA_URL = params.has("fehler") ? "../data/nicht-vorhanden.json" : "../data/devices.json";
@@ -205,7 +206,7 @@ function render() {
   const q = new URLSearchParams(location.search);
   const v = q.get("ansicht");
   const live = v === "training";
-  const tab = live ? "" : q.has("geraet") || q.has("gruppe") || v === "geraete" ? "geraete" : v === "qr" ? "qr" : v === "karte" ? "karte" : "jetzt";
+  const tab = live ? "" : q.has("geraet") || q.has("gruppe") || v === "geraete" ? "geraete" : v === "qr" ? "qr" : v === "daten" ? "daten" : v === "karte" ? "karte" : "jetzt";
   document.body.classList.toggle("live", live);
   document.querySelectorAll("[data-tab]").forEach((t) => {
     if (t.dataset.tab === tab) t.setAttribute("aria-current", "page"); else t.removeAttribute("aria-current");
@@ -216,6 +217,7 @@ function render() {
   else if (q.has("gruppe")) renderDevices(q.get("gruppe"));
   else if (v === "geraete") renderDevices("");
   else if (tab === "qr") renderQr();
+  else if (tab === "daten") renderData();
   else if (tab === "karte") renderMap();
   else renderNow();
   fillClocksSoon();

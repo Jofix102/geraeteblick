@@ -26,11 +26,12 @@
   <div id="error" class="error-box" role="alert" hidden>
     <h2>Die Gerätedaten konnten nicht geladen werden.</h2>
     <p id="error-detail"></p>
+    <p class="meta">Herkunft der Daten: <a href="https://github.com/jofix102/geraeteblick/blob/main/SOURCES.md">SOURCES.md</a></p>
     <button type="button" id="retry" class="button primary">Erneut laden</button>
   </div>
   <footer class="foot">
     <span>Geräteblick 2.1 · Simulation mit fiktiven Daten</span>
-    <a href="../SOURCES.md">Datenherkunft</a>
+    <a data-nav href="?ansicht=daten">Datenherkunft</a>
     <button type="button" class="linklike" data-intro>Mehr zum Prototyp</button>
   </footer>
   <div class="dock"><div id="mybar" class="mybar" role="status" aria-live="polite" hidden></div></div>
@@ -49,7 +50,7 @@
       <div><dt>Du bist</dt><dd id="me">…</dd></div>
       <div><dt>Version</dt><dd class="num">2.1.0</dd></div>
     </dl>
-    <p class="intro-links"><a data-nav href="?ansicht=qr">QR-Codes zum Ausdrucken</a><a href="../SOURCES.md">Datenherkunft</a><a href="?fehler=1">Fehlerfall zeigen</a><button type="button" id="reset" class="linklike">Demo zurücksetzen</button></p>
+    <p class="intro-links"><a data-nav href="?ansicht=qr">QR-Codes zum Ausdrucken</a><a data-nav href="?ansicht=daten">Datenherkunft</a><a href="?fehler=1">Fehlerfall zeigen</a><button type="button" id="reset" class="linklike">Demo zurücksetzen</button></p>
     <button type="button" class="button primary wide" data-closeintro>Los geht's</button>
   </dialog>
 </body>
